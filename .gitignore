@@ -40,3 +40,7 @@ build/
 .idea/
 *.log
 
+
+### Variables de entorno locales (credenciales) ###
+.env
+.env.*
