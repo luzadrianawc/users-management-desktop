@@ -20,6 +20,7 @@ public enum MenuOption {
   REPORT_POINTS_BY_RESEARCHER(10, "Suma de puntos por investigador"),
   REPORT_COUNT_BY_TYPE(11, "Conteo de productos por tipo"),
   EXPORT_LAST_REPORT(12, "Exportar último reporte (JSON, Excel, PDF)"),
+  EXPORT_AND_NOTIFY(13, "Exportar último reporte y notificar por correo"),
   EXIT(0, "Exit");
 
   private final int number;

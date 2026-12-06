@@ -13,6 +13,9 @@ import com.jcaa.usersmanagement.application.service.ExportReportService;
 import com.jcaa.usersmanagement.application.service.GetAllUsersService;
 import com.jcaa.usersmanagement.application.service.GetUserByIdService;
 import com.jcaa.usersmanagement.application.service.LoginService;
+import com.jcaa.usersmanagement.application.service.ReportNotificationService;
+import com.jcaa.usersmanagement.application.port.out.EmailSenderPort;
+import com.jcaa.usersmanagement.domain.exception.EmailSenderException;
 import com.jcaa.usersmanagement.application.service.ResearchProductReportService;
 import com.jcaa.usersmanagement.application.service.UpdateUserService;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
@@ -65,8 +68,7 @@ public final class DependencyContainer {
     final Connection connection = buildDatabaseConnection(properties);
     final UserRepositoryMySQL userRepository = new UserRepositoryMySQL(connection);
 
-    final JavaMailEmailSenderAdapter emailSender =
-        new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
+    final EmailSenderPort emailSender = buildEmailSender(properties);
     final EmailNotificationService emailNotification = new EmailNotificationService(emailSender);
 
     // Construir Validator para las validaciones en la capa de aplicación
@@ -110,7 +112,8 @@ public final class DependencyContainer {
                 new PdfReportExportStrategy()),
             Clock.systemDefaultZone());
     this.exportReportController =
-        new ExportReportController(new ExportReportService(reportExporter));
+        new ExportReportController(
+            new ExportReportService(reportExporter), new ReportNotificationService(emailSender));
   }
 
   public UserController userController() {
@@ -140,6 +143,22 @@ public final class DependencyContainer {
             properties.get(DB_USER),
             properties.get(DB_PASSWORD));
     return DatabaseConnectionFactory.createConnection(config);
+  }
+
+  /**
+   * SMTP desde variables de entorno (SMTP_HOST, SMTP_PORT, SMTP_USERNAME, SMTP_PASSWORD,
+   * SMTP_FROM_ADDRESS, SMTP_FROM_NAME) con application.properties como respaldo. Si la
+   * configuración es inválida la app igual arranca: el error aparece al intentar enviar.
+   */
+  private static EmailSenderPort buildEmailSender(final AppProperties properties) {
+    try {
+      return new JavaMailEmailSenderAdapter(buildSmtpConfig(properties));
+    } catch (final RuntimeException exception) {
+      final String reason = "Configuración SMTP inválida o incompleta: " + exception.getMessage();
+      return destination -> {
+        throw new EmailSenderException(reason, exception);
+      };
+    }
   }
 
   private static SmtpConfig buildSmtpConfig(final AppProperties properties) {

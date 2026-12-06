@@ -2,6 +2,7 @@ package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
 
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.DeleteUserHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ExportAndNotifyHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ExportLastReportHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.FindUserByIdHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ListUsersHandler;
@@ -111,6 +112,9 @@ public final class UserManagementCli {
     handlers.put(
         MenuOption.EXPORT_LAST_REPORT,
         new ExportLastReportHandler(exportController, session, console));
+    handlers.put(
+        MenuOption.EXPORT_AND_NOTIFY,
+        new ExportAndNotifyHandler(exportController, session, console));
     return handlers;
   }
 
