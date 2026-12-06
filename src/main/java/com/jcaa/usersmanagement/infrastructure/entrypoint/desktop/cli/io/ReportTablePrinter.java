@@ -11,8 +11,11 @@ public final class ReportTablePrinter {
   private static final int MAX_COLUMN_WIDTH = 40;
 
   private final ConsoleIO console;
+  private final ReportSession session;
 
+  /** Imprime la tabla y la deja como último reporte de la sesión. */
   public void print(final ReportTable table) {
+    session.remember(table);
     console.println();
     console.println("  " + table.queryName());
     if (table.isEmpty()) {

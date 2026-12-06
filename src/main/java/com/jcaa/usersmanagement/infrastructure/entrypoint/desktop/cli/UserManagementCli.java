@@ -2,6 +2,7 @@ package com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli;
 
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.CreateUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.DeleteUserHandler;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ExportLastReportHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.FindUserByIdHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ListUsersHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.LoginHandler;
@@ -13,9 +14,11 @@ import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.Pr
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.ProductsWithAuthorsHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.handler.UpdateUserHandler;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ConsoleIO;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ReportSession;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.ReportTablePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.io.UserResponsePrinter;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.cli.menu.MenuOption;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ExportReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ResearchProductReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import jakarta.validation.ConstraintViolationException;
@@ -37,11 +40,15 @@ public final class UserManagementCli {
 
   private final UserController userController;
   private final ResearchProductReportController reportController;
+  private final ExportReportController exportController;
   private final ConsoleIO console;
 
   public void start() {
     console.println(BANNER);
-    runLoop(buildHandlers(new UserResponsePrinter(console), new ReportTablePrinter(console)));
+    final ReportSession session = new ReportSession();
+    runLoop(
+        buildHandlers(
+            new UserResponsePrinter(console), new ReportTablePrinter(console, session), session));
   }
 
   private void runLoop(final Map<MenuOption, OperationHandler> handlers) {
@@ -76,7 +83,9 @@ public final class UserManagementCli {
   }
 
   private Map<MenuOption, OperationHandler> buildHandlers(
-      final UserResponsePrinter printer, final ReportTablePrinter reportPrinter) {
+      final UserResponsePrinter printer,
+      final ReportTablePrinter reportPrinter,
+      final ReportSession session) {
     final Map<MenuOption, OperationHandler> handlers = new EnumMap<>(MenuOption.class);
     handlers.put(MenuOption.LIST_USERS,  new ListUsersHandler(userController, printer));
     handlers.put(MenuOption.FIND_USER,   new FindUserByIdHandler(userController, console, printer));
@@ -99,6 +108,9 @@ public final class UserManagementCli {
     handlers.put(
         MenuOption.REPORT_COUNT_BY_TYPE,
         new ProductCountByTypeHandler(reportController, reportPrinter));
+    handlers.put(
+        MenuOption.EXPORT_LAST_REPORT,
+        new ExportLastReportHandler(exportController, session, console));
     return handlers;
   }
 

@@ -9,6 +9,7 @@ import com.jcaa.usersmanagement.application.port.in.UpdateUserUseCase;
 import com.jcaa.usersmanagement.application.service.CreateUserService;
 import com.jcaa.usersmanagement.application.service.DeleteUserService;
 import com.jcaa.usersmanagement.application.service.EmailNotificationService;
+import com.jcaa.usersmanagement.application.service.ExportReportService;
 import com.jcaa.usersmanagement.application.service.GetAllUsersService;
 import com.jcaa.usersmanagement.application.service.GetUserByIdService;
 import com.jcaa.usersmanagement.application.service.LoginService;
@@ -16,15 +17,23 @@ import com.jcaa.usersmanagement.application.service.ResearchProductReportService
 import com.jcaa.usersmanagement.application.service.UpdateUserService;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.ExcelReportExportStrategy;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.FileReportExportAdapter;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.JsonReportExportStrategy;
+import com.jcaa.usersmanagement.infrastructure.adapter.export.PdfReportExportStrategy;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.ConnectionProvider;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.ResearchProductReportRepositoryPostgres;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ExportReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ResearchProductReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 
 import java.sql.Connection;
+import java.nio.file.Path;
+import java.time.Clock;
+import java.util.List;
 import jakarta.validation.Validator;
 
 public final class DependencyContainer {
@@ -42,8 +51,13 @@ public final class DependencyContainer {
   private static final String SMTP_FROM = "smtp.from.address";
   private static final String SMTP_FROM_NAME = "smtp.from.name";
 
+  /** Carpeta de salida de los reportes exportados (por defecto ./reports). */
+  public static final String REPORTS_OUTPUT_DIR = "REPORTS_OUTPUT_DIR";
+  private static final String DEFAULT_REPORTS_DIR = "reports";
+
   private final UserController userController;
   private final ResearchProductReportController researchProductReportController;
+  private final ExportReportController exportReportController;
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
@@ -85,6 +99,18 @@ public final class DependencyContainer {
         new ResearchProductReportController(
             new ResearchProductReportService(
                 new ResearchProductReportRepositoryPostgres(postgresConnections)));
+
+    // Exportación (patrón Strategy): una estrategia por formato.
+    final FileReportExportAdapter reportExporter =
+        new FileReportExportAdapter(
+            reportsOutputDirectory(),
+            List.of(
+                new JsonReportExportStrategy(),
+                new ExcelReportExportStrategy(),
+                new PdfReportExportStrategy()),
+            Clock.systemDefaultZone());
+    this.exportReportController =
+        new ExportReportController(new ExportReportService(reportExporter));
   }
 
   public UserController userController() {
@@ -93,6 +119,16 @@ public final class DependencyContainer {
 
   public ResearchProductReportController researchProductReportController() {
     return researchProductReportController;
+  }
+
+  public ExportReportController exportReportController() {
+    return exportReportController;
+  }
+
+  private static Path reportsOutputDirectory() {
+    final String configured = System.getenv(REPORTS_OUTPUT_DIR);
+    return Path.of(
+        configured == null || configured.isBlank() ? DEFAULT_REPORTS_DIR : configured.trim());
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {

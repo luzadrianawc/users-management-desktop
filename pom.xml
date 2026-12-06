@@ -16,6 +16,10 @@
     <lombok.version>1.18.38</lombok.version>
     <mysql.connector.version>9.3.0</mysql.connector.version>
     <postgresql.version>42.7.14</postgresql.version>
+    <jackson.version>2.18.2</jackson.version>
+    <poi.version>5.4.1</poi.version>
+    <openpdf.version>1.4.2</openpdf.version>
+    <log4j.version>2.24.3</log4j.version>
     <slf4j.version>2.0.16</slf4j.version>
     <javamail.version>1.6.2</javamail.version>
     <bcrypt.version>0.10.2</bcrypt.version>
@@ -46,6 +50,34 @@
       <groupId>org.postgresql</groupId>
       <artifactId>postgresql</artifactId>
       <version>${postgresql.version}</version>
+    </dependency>
+
+    <!-- Exportación de reportes: JSON (Jackson) -->
+    <dependency>
+      <groupId>com.fasterxml.jackson.core</groupId>
+      <artifactId>jackson-databind</artifactId>
+      <version>${jackson.version}</version>
+    </dependency>
+
+    <!-- Exportación de reportes: Excel .xlsx (Apache POI) -->
+    <dependency>
+      <groupId>org.apache.poi</groupId>
+      <artifactId>poi-ooxml</artifactId>
+      <version>${poi.version}</version>
+    </dependency>
+
+    <!-- Redirige el logging interno de POI (Log4j API) hacia SLF4J -->
+    <dependency>
+      <groupId>org.apache.logging.log4j</groupId>
+      <artifactId>log4j-to-slf4j</artifactId>
+      <version>${log4j.version}</version>
+    </dependency>
+
+    <!-- Exportación de reportes: PDF (OpenPDF) -->
+    <dependency>
+      <groupId>com.github.librepdf</groupId>
+      <artifactId>openpdf</artifactId>
+      <version>${openpdf.version}</version>
     </dependency>
 
     <!-- JavaMail API -->
