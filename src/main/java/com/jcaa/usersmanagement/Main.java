@@ -16,7 +16,8 @@ public final class Main {
     final DependencyContainer container = new DependencyContainer();
     try (final Scanner scanner = new Scanner(System.in)) {
       new UserManagementCli(
-              container.userController(),
+              container.userController().orElse(null),
+              container.userModuleUnavailableReason().orElse(null),
               container.researchProductReportController(),
               container.exportReportController(),
               new ConsoleIO(scanner, System.out))

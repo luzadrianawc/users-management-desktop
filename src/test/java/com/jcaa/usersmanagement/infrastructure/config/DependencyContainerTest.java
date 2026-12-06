@@ -2,11 +2,10 @@ package com.jcaa.usersmanagement.infrastructure.config;
 
 import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertSame;
-import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 import static org.mockito.ArgumentMatchers.any;
 import static org.mockito.Mockito.mockStatic;
 
-import com.jcaa.usersmanagement.infrastructure.adapter.persistence.exception.PersistenceException;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 import java.sql.Connection;
 import java.sql.DriverManager;
@@ -52,7 +51,7 @@ class DependencyContainerTest {
 
       // Assert
       assertNotNull(
-          container.userController(),
+          container.userController().orElse(null),
           "userController() must return a non-null UserController after successful construction");
     }
   }
@@ -73,19 +72,19 @@ class DependencyContainerTest {
       final DependencyContainer container = new DependencyContainer();
 
       // Act
-      final UserController first = container.userController();
-      final UserController second = container.userController();
+      final UserController first = container.userController().orElseThrow();
+      final UserController second = container.userController().orElseThrow();
 
       // Assert
       assertSame(first, second, "userController() must return the same instance on every call");
     }
   }
 
-  // ── constructor — database failure → PersistenceException
+  // ── constructor — MySQL failure → user module unavailable, reports still available
 
   @Test
-  @DisplayName("constructor propagates PersistenceException when the database connection fails")
-  void shouldPropagatePersistenceExceptionWhenDatabaseConnectionFails() {
+  @DisplayName("constructor does not fail when MySQL is down: only the user module is unavailable")
+  void shouldStartWithoutUserModuleWhenMySqlFails() {
     // Arrange — exception built before the static mock to avoid intercepting DriverManager
     // internal calls during SQLException construction
     final SQLException cause = new SQLException("Connection refused");
@@ -97,11 +96,16 @@ class DependencyContainerTest {
                       any(String.class), any(String.class), any(String.class)))
           .thenThrow(cause);
 
-      // Act & Assert
-      assertThrows(
-          PersistenceException.class,
-          DependencyContainer::new,
-          "PersistenceException must propagate without wrapping when DriverManager throws SQLException");
+      // Act
+      final DependencyContainer container = new DependencyContainer();
+
+      // Assert
+      assertTrue(container.userController().isEmpty(), "user module must be unavailable");
+      assertTrue(
+          container.userModuleUnavailableReason().orElseThrow().contains("Connection refused"),
+          "the reason must explain why MySQL is unavailable");
+      assertNotNull(container.researchProductReportController(), "reports must be available");
+      assertNotNull(container.exportReportController(), "export must be available");
     }
   }
 }
