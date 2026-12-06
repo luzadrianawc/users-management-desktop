@@ -47,3 +47,6 @@ build/
 
 ### Reportes exportados (generados en tiempo de ejecución) ###
 reports/
+
+### NetBeans: acciones con variables de entorno (pueden contener contraseñas) ###
+nbactions*.xml
