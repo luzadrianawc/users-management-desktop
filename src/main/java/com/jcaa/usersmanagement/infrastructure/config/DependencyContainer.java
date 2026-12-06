@@ -107,7 +107,10 @@ public final class DependencyContainer {
     try {
       users = buildUserController(properties, emailSender);
     } catch (final RuntimeException exception) {
-      unavailableReason = describe(exception);
+      unavailableReason =
+          "MySQL no respondió o su configuración (DB_HOST, DB_PORT, DB_NAME, DB_USERNAME,"
+              + " DB_PASSWORD o db.* en application.properties) es inválida. Detalle: "
+              + describe(exception);
       LOG.log(Level.WARNING, "Módulo de usuarios (MySQL) no disponible: {0}", unavailableReason);
     }
     this.userController = users;
