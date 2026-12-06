@@ -21,7 +21,7 @@ import lombok.RequiredArgsConstructor;
 /**
  * Adaptador JDBC puro (PreparedStatement, sin ORM) sobre PostgreSQL / Supabase.
  *
- * <p>Tablas: research_product(id, name, type, points, status), researcher(id, full_name) y
+ * <p>Tablas: research_product(id, name, type, points, status), researcher(id, name) y
  * product_author(product_id, researcher_id, role). Las columnas type, status y role se comparan
  * como texto ({@code ::text}) para funcionar tanto si son VARCHAR como si son tipos ENUM de
  * PostgreSQL.
@@ -43,21 +43,21 @@ public final class ResearchProductReportRepositoryPostgres implements ResearchPr
 
   static final String SQL_PRODUCTS_WITH_AUTHORS =
       "SELECT rp.id AS product_id, rp.name AS product_name, "
-          + "r.id AS researcher_id, r.full_name AS researcher_name, pa.role::text AS role "
+          + "r.id AS researcher_id, r.name AS researcher_name, pa.role::text AS role "
           + "FROM research_product rp "
           + "JOIN product_author pa ON pa.product_id = rp.id "
           + "JOIN researcher r ON r.id = pa.researcher_id "
           + "ORDER BY rp.name ASC, "
-          + "CASE pa.role::text WHEN 'PRINCIPAL' THEN 0 ELSE 1 END, r.full_name ASC";
+          + "CASE pa.role::text WHEN 'PRINCIPAL' THEN 0 ELSE 1 END, r.name ASC";
 
   static final String SQL_POINTS_BY_RESEARCHER =
-      "SELECT r.id AS researcher_id, r.full_name AS researcher_name, "
+      "SELECT r.id AS researcher_id, r.name AS researcher_name, "
           + "COUNT(rp.id) AS product_count, COALESCE(SUM(rp.points), 0) AS total_points "
           + "FROM researcher r "
           + "LEFT JOIN product_author pa ON pa.researcher_id = r.id "
           + "LEFT JOIN research_product rp ON rp.id = pa.product_id "
-          + "GROUP BY r.id, r.full_name "
-          + "ORDER BY total_points DESC, r.full_name ASC";
+          + "GROUP BY r.id, r.name "
+          + "ORDER BY total_points DESC, r.name ASC";
 
   static final String SQL_COUNT_BY_TYPE =
       "SELECT rp.type::text AS type, COUNT(*) AS product_count "
