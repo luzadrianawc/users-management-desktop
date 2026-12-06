@@ -12,12 +12,16 @@ import com.jcaa.usersmanagement.application.service.EmailNotificationService;
 import com.jcaa.usersmanagement.application.service.GetAllUsersService;
 import com.jcaa.usersmanagement.application.service.GetUserByIdService;
 import com.jcaa.usersmanagement.application.service.LoginService;
+import com.jcaa.usersmanagement.application.service.ResearchProductReportService;
 import com.jcaa.usersmanagement.application.service.UpdateUserService;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.JavaMailEmailSenderAdapter;
 import com.jcaa.usersmanagement.infrastructure.adapter.email.SmtpConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConfig;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.DatabaseConnectionFactory;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.config.ConnectionProvider;
+import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.ResearchProductReportRepositoryPostgres;
 import com.jcaa.usersmanagement.infrastructure.adapter.persistence.repository.UserRepositoryMySQL;
+import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.ResearchProductReportController;
 import com.jcaa.usersmanagement.infrastructure.entrypoint.desktop.controller.UserController;
 
 import java.sql.Connection;
@@ -39,6 +43,7 @@ public final class DependencyContainer {
   private static final String SMTP_FROM_NAME = "smtp.from.name";
 
   private final UserController userController;
+  private final ResearchProductReportController researchProductReportController;
 
   public DependencyContainer() {
     final AppProperties properties = new AppProperties();
@@ -71,10 +76,23 @@ public final class DependencyContainer {
             getUserByIdUseCase,
             getAllUsersUseCase,
             loginUseCase);
+
+    // PostgreSQL (Supabase): la conexión se abre en cada consulta y la configuración se lee de
+    // variables de entorno en ese momento, así la app arranca aunque Supabase no esté disponible.
+    final ConnectionProvider postgresConnections =
+        () -> DatabaseConnectionFactory.createConnection(PostgresEnvironmentConfigLoader.load());
+    this.researchProductReportController =
+        new ResearchProductReportController(
+            new ResearchProductReportService(
+                new ResearchProductReportRepositoryPostgres(postgresConnections)));
   }
 
   public UserController userController() {
     return userController;
+  }
+
+  public ResearchProductReportController researchProductReportController() {
+    return researchProductReportController;
   }
 
   private static Connection buildDatabaseConnection(final AppProperties properties) {

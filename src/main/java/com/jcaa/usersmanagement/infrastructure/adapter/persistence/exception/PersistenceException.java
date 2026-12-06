@@ -8,6 +8,7 @@ public final class PersistenceException extends RuntimeException {
   private static final String MESSAGE_EMAIL = "Failed to find user with email: '%s'.";
   private static final String MESSAGE_ALL = "Failed to retrieve all users.";
   private static final String MESSAGE_DELETE = "Failed to delete user with ID: '%s'.";
+  private static final String MESSAGE_QUERY = "Falló la consulta '%s'.";
   private static final String MESSAGE_CONNECTION = "Could not establish database connection.";
 
   private PersistenceException(final String message, final Throwable cause) {
@@ -40,6 +41,11 @@ public final class PersistenceException extends RuntimeException {
   public static PersistenceException becauseDeleteFailed(
       final String userId, final Throwable cause) {
     return new PersistenceException(String.format(MESSAGE_DELETE, userId), cause);
+  }
+
+  public static PersistenceException becauseQueryFailed(
+      final String queryName, final Throwable cause) {
+    return new PersistenceException(String.format(MESSAGE_QUERY, queryName), cause);
   }
 
   public static PersistenceException becauseConnectionFailed(final Throwable cause) {

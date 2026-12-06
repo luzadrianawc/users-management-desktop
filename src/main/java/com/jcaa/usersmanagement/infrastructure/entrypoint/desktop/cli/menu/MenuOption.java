@@ -14,6 +14,11 @@ public enum MenuOption {
   UPDATE_USER(4, "Update user"),
   DELETE_USER(5, "Delete user"),
   LOGIN(6, "Login"),
+  REPORT_BY_TYPE_AND_STATUS(7, "Productos: filtrar por tipo y estado"),
+  REPORT_BY_MINIMUM_POINTS(8, "Productos: filtrar por puntos mínimos"),
+  REPORT_PRODUCTS_WITH_AUTHORS(9, "Productos con autores y rol"),
+  REPORT_POINTS_BY_RESEARCHER(10, "Suma de puntos por investigador"),
+  REPORT_COUNT_BY_TYPE(11, "Conteo de productos por tipo"),
   EXIT(0, "Exit");
 
   private final int number;
